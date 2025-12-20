@@ -1,12 +1,5 @@
 ﻿using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Transactions;
 
 namespace OnlineStore
 {
@@ -39,7 +32,7 @@ namespace OnlineStore
         [BsonIgnore]
         public List<Product> Cart { get; set; }
 
-        public Customer(string name = "nn" ,string password = "000", string membertype = "Regular") // 
+        public Customer(string name = "nn", string password = "000", string membertype = "Regular") // 
         {
             Name = name;
             Password = password;
@@ -48,11 +41,11 @@ namespace OnlineStore
         }
 
 
-        
-        
+
+
         public static Customer LogIn(List<Customer> custumer)
         {
-            
+
             Console.Write("Enter your name: ");
             string name = Console.ReadLine();
             Console.Write("Enter password: ");
@@ -60,9 +53,9 @@ namespace OnlineStore
 
             Customer found = null;
 
-            for(int i = 0; i < custumer.Count; i++)
+            for (int i = 0; i < custumer.Count; i++)
             {
-                if(custumer[i].Name == name)
+                if (custumer[i].Name == name)
                 {
                     found = custumer[i];
                     break;
@@ -79,19 +72,19 @@ namespace OnlineStore
                 }
                 //StoreMechanics.PressEnterToContinue();
                 return null;
-            }      
-            if(found.Password != password)
+            }
+            if (found.Password != password)
             {
                 Console.WriteLine("Wrong password");
-                StoreMechanics.PressEnterToContinue() ;
+                StoreMechanics.PressEnterToContinue();
                 return null;
             }
             Console.WriteLine($"Welcome {found.Name}");
             StoreMechanics.PressEnterToContinue();
-            return found;              
+            return found;
         }
 
-        
+
 
         public static Customer RegisterCustumer(List<Customer> customer)
         {
@@ -107,7 +100,7 @@ namespace OnlineStore
             Console.WriteLine("(1): Gold - 10 000 kr a year \n(2): Silver - 5 000 kr a year" +
                               "\n(3): Bronze - 1 000 kr a year \n(4): Skip");
             int choice = StoreMechanics.ValueCheckInt("Make Your choice");
-            
+
             switch (choice)
             {
                 case 1:
@@ -124,7 +117,7 @@ namespace OnlineStore
                     break;
 
             }
-            Customer c = new Customer(name,password,memberType);
+            Customer c = new Customer(name, password, memberType);
             customer.Add(c);
             Console.WriteLine("Registration Complete");
             //StoreMechanics.SaveCustomerToTextFile(customer, dataPath);
@@ -138,7 +131,7 @@ namespace OnlineStore
         {
             foreach (Customer c in customer)
             {
-                Console.WriteLine($"{c.Name} Member type: {c.MemberType} " ); 
+                Console.WriteLine($"{c.Name} Member type: {c.MemberType} ");
                 foreach (Product p in c.Cart)
                 {
                     Console.WriteLine(p.ProductInfo(StoreMechanics.chosenCurrency));
@@ -174,20 +167,20 @@ namespace OnlineStore
             double total = 0;
             int count = 0;
 
-            foreach(Product p in Cart)
+            foreach (Product p in Cart)
             {
                 cartProduct += p.ProductInfo(StoreMechanics.chosenCurrency) + "\n";
-                total += CurrencyHandler.PriceInCurrency(StoreMechanics.chosenCurrency, p.Price); 
+                total += CurrencyHandler.PriceInCurrency(StoreMechanics.chosenCurrency, p.Price);
                 count++;
             }
-            
+
             return $"===Customer info===" +
                    $"\nName: {Name} Password: {Password} " +
                    $"\nMember Level: {MemberType}" +
                    $"\nShopping Cart items:\n" +
                    cartProduct +
-                   $"Total cost: {Math.Round(total,2)} {currencySymbol}. Total items {count}";
-           
+                   $"Total cost: {Math.Round(total, 2)} {currencySymbol}. Total items {count}";
+
         }
 
     }

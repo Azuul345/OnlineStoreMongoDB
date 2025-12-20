@@ -36,7 +36,7 @@ namespace OnlineStore
 
             if (productDocs == null || productDocs.Count == 0)
             {
-                // First run: use your existing in-memory inventory and seed Mongo
+                // First run: use  existing in-memory inventory and seed Mongo
                 allProducts = StoreMechanics.CreateDefaultInventory();
 
                 foreach (var prod in allProducts)
@@ -143,7 +143,8 @@ namespace OnlineStore
                     "\n(5): Logout" +
                     "\n(6): Showcase customer info" +
                     "\n(7): Change Currency- US, EUR, SEK" +
-                    "\n(8)Admin: see all customer info");
+                    "\n(8)Admin: see all customer info" +
+                    "\n(9)Admin: manage products (MongoDB)");
 
                     switch (storeChoice)
                     {
@@ -220,6 +221,48 @@ namespace OnlineStore
                         default:
                             Console.WriteLine("Invalid Choice");
                             break;
+                        case 9:
+                            bool manageProducts = true;
+                            while (manageProducts)
+                            {
+                                Console.Clear();
+                                Console.WriteLine("=== Product Admin (MongoDB) ===");
+                                Console.WriteLine("(1) List all products");
+                                Console.WriteLine("(2) Search product by ID");
+                                Console.WriteLine("(3) Create new product");
+                                Console.WriteLine("(4) Update product");
+                                Console.WriteLine("(5) Delete product");
+                                Console.WriteLine("(6) Back");
+
+                                int adminChoice = StoreMechanics.ValueCheckInt("Enter choice:");
+                                switch (adminChoice)
+                                {
+                                    case 1:
+                                        await StoreMechanics.ShowAllProductsAsync(mongo);
+                                        break;
+                                    case 2:
+                                        await StoreMechanics.ShowProductByIdAsync(mongo);
+                                        break;
+                                    case 3:
+                                        await StoreMechanics.CreateNewProductAsync(mongo);
+                                        break;
+                                    case 4:
+                                        await StoreMechanics.UpdateProductAsync(mongo);
+                                        break;
+                                    case 5:
+                                        await StoreMechanics.DeleteProductAsync(mongo);
+                                        break;
+                                    case 6:
+                                        manageProducts = false;
+                                        break;
+                                    default:
+                                        Console.WriteLine("Invalid choice.");
+                                        break;
+                                }
+                                StoreMechanics.PressEnterToContinue();
+                            }
+                            break;
+
                     }
                     StoreMechanics.PressEnterToContinue();
                 }

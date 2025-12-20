@@ -11,7 +11,7 @@ namespace OnlineStore
         {
             // Your Atlas connection string:
             var connectionString =
-                "mongodb+srv://Jego55:StoreMongo@cluster0.hc2cy5z.mongodb.net/?appName=Cluster0";
+                "";
 
             var client = new MongoClient(connectionString);   // now connects to Atlas[web:77]
             db = client.GetDatabase(database);                // e.g. "StoreDb"[web:72]
@@ -88,5 +88,16 @@ namespace OnlineStore
             await CustomersCollection.DeleteOneAsync(c => c.Id == id);
             return "Customer was deleted";
         }
+
+        public async Task<int> GetNextProductIdAsync()
+        {
+            var last = await ProductsCollection
+                .Find(FilterDefinition<ProductDocument>.Empty)
+                .SortByDescending(p => p.ProductID)
+                .FirstOrDefaultAsync();
+
+            return last == null ? 1 : last.ProductID + 1;
+        }
+
     }
 }

@@ -237,5 +237,114 @@
             return result;
         }
 
+
+        // === PRODUCT ADMIN (Mongo only) ===
+
+        // READ: list all products from Mongo
+        public static async Task ShowAllProductsAsync(MongoCRUD mongo)
+        {
+            var docs = await mongo.GetAllProductsAsync();
+            Console.WriteLine("=== All Products ===");
+            foreach (var d in docs)
+            {
+                Console.WriteLine($"{d.ProductID}: {d.Name} {d.Price} {chosenCurrency} Type: {d.Type}");
+            }
+        }
+
+        // READ: find and show product by ID
+        public static async Task ShowProductByIdAsync(MongoCRUD mongo)
+        {
+            int id = ValueCheckInt("Enter ProductID:");
+            var docs = await mongo.GetAllProductsAsync();
+            var d = docs.FirstOrDefault(p => p.ProductID == id);
+            if (d == null)
+            {
+                Console.WriteLine("Product not found.");
+                return;
+            }
+            Console.WriteLine($"{d.ProductID}: {d.Name} {d.Price} {chosenCurrency} Type: {d.Type}");
+        }
+
+        // CREATE
+        public static async Task CreateNewProductAsync(MongoCRUD mongo)
+        {
+            Console.WriteLine("Creating new product.");
+            Console.Write("Name: ");
+            string name = Console.ReadLine();
+
+            Console.Write("Price: ");
+            double price = double.Parse(Console.ReadLine());
+
+            Console.Write("Type (Fruit/Drink/Food): ");
+            string type = Console.ReadLine();
+
+            int nextId = await mongo.GetNextProductIdAsync();
+
+            var doc = new ProductDocument
+            {
+                ProductID = nextId,
+                Name = name,
+                Price = price,
+                Type = type
+            };
+
+            if (type.Equals("Fruit", StringComparison.OrdinalIgnoreCase))
+            {
+                Console.Write("Country of origin: ");
+                doc.Country = Console.ReadLine();
+            }
+            else if (type.Equals("Drink", StringComparison.OrdinalIgnoreCase))
+            {
+                Console.Write("Size (e.g. 33 cl): ");
+                doc.Size = Console.ReadLine();
+            }
+            else
+            {
+                Console.Write("Meal type (Snack/Meal): ");
+                doc.MealType = Console.ReadLine();
+            }
+
+            await mongo.AddProductAsync(doc);
+            Console.WriteLine("Product created in MongoDB.");
+        }
+
+        // UPDATE
+        public static async Task UpdateProductAsync(MongoCRUD mongo)
+        {
+            int id = ValueCheckInt("Enter ProductID to update:");
+            var docs = await mongo.GetAllProductsAsync();
+            var d = docs.FirstOrDefault(p => p.ProductID == id);
+            if (d == null)
+            {
+                Console.WriteLine("Product not found.");
+                return;
+            }
+
+            Console.Write($"New name (leave empty to keep '{d.Name}'): ");
+            string name = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(name)) d.Name = name;
+
+            Console.Write($"New price (leave empty to keep {d.Price}): ");
+            string priceInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(priceInput) &&
+                double.TryParse(priceInput, out double newPrice))
+            {
+                d.Price = newPrice;
+            }
+
+            // Optional: update extra fields by Type
+
+            await mongo.UpdateProductAsync(d.ProductID, d);
+            Console.WriteLine("Product updated in MongoDB.");
+        }
+
+        // DELETE
+        public static async Task DeleteProductAsync(MongoCRUD mongo)
+        {
+            int id = ValueCheckInt("Enter ProductID to delete:");
+            await mongo.RemoveProductAsync(id);
+            Console.WriteLine("Product deleted from MongoDB.");
+        }
+
     }
 }
